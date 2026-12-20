@@ -4,7 +4,7 @@ const DEF={shots:['Derecha','Revés','Volea derecha','Volea izquierda','Devoluci
  RES:['Red','Largo','Ancho','Corto'],SRES:['Red','Largo','Ancho','Entró y perdí el punto'],
  CAUSES:['Posicionamiento','No me moví','No flexioné','Muy enérgico','Sin fuerza','Tarde en el golpe','Nervios'],
  serve1:'Saque 1º',serve2:'Saque 2º',entro:'Entró y perdí el punto'};
-const KEY='cambiodelado:data',PREV='cambiodelado:prev',VER='2.0';
+const KEY='cambiodelado:data',PREV='cambiodelado:prev',VER='2.1';
 const LISTS={shots:'Golpes',RES:'Resultados del error',SRES:'Resultados del saque',CAUSES:'Causas'};
 const LADOS=['Derecha','Izquierda'];
 const h=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -89,6 +89,7 @@ function vHist(){
 function days(){return D.lastBackup?Math.floor((Date.now()-D.lastBackup)/864e5):null}
 function banner(){const d=days();if(!D.matches.length)return '';if(d!==null&&d<7)return '';return `<div class="card" style="background:#fbe9c8;font-size:14px">${d==null?'Aún no haces un respaldo.':'Hace '+d+' días que no haces un respaldo.'} Tus datos viven solo en este teléfono. <a href="#" data-a="goCfg">Hacer respaldo</a></div>`}
 /* ---------- Respaldo ---------- */
+if(window.CL_MANT)window.CL_MANT.backup=()=>exportData();
 function exportData(){D.lastBackup=Date.now();persist();const b=new Blob([JSON.stringify({app:'cambiodelado',v:2,data:D})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cambio-de-lado-respaldo-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);render()}
 function importFile(inp){const f=inp.files[0];inp.value='';if(!f)return;if(f.size>5e6){modal('<h3>Archivo muy grande</h3><button class="btn w" data-a="closeModal">Cerrar</button>');return}
  const r=new FileReader();r.onload=()=>{let j;try{j=JSON.parse(r.result)}catch(e){}
@@ -136,7 +137,7 @@ function vSum(){
 function vCfg(){
  const lst=(k)=>{const arr=D[k];return `<details class="card" open><summary>${LISTS[k]}</summary>${arr.map((s,i)=>`<div class="item"><button class="nm" data-a="rename" data-k="${k}" data-i="${i}" aria-label="Renombrar ${h(s)}">${h(s)}${(k=='shots'&&isS(s))?' <small style="color:var(--mut)">(saque)</small>':''} <small style="color:var(--mut)">✎</small></button><button class="btn sq" data-a="mv" data-k="${k}" data-i="${i}" data-d="-1" aria-label="Subir">▲</button><button class="btn sq" data-a="mv" data-k="${k}" data-i="${i}" data-d="1" aria-label="Bajar">▼</button><button class="btn sq" style="color:var(--bad)" data-a="delItem" data-k="${k}" data-i="${i}" aria-label="Borrar">✕</button></div>`).join('')}<div class="row" style="margin-top:8px"><input id="n_${k}" maxlength="40" placeholder="Agregar…"><button class="btn a" data-a="addItem" data-k="${k}">+</button></div></details>`};
  $('#main').innerHTML=`<p class="note" style="text-align:left;margin:0 0 8px">Toca un nombre para cambiarlo. Todo es editable.</p><div class="cards2">`+Object.keys(LISTS).map(lst).join('')+
- `<div class="card"><h3>Respaldo</h3><p style="margin:0 0 8px;font-size:14px">${days()==null?'Aún no has hecho un respaldo.':'Último respaldo: hace '+days()+' días.'} Tus datos viven solo en este teléfono; la app te avisa cada semana.</p><button class="btn a" data-a="export">Descargar respaldo</button> <label class="btn" style="display:inline-block">Restaurar<input id="imp" type="file" accept=".json,application/json" style="display:none"></label>${hasPrev()?'<br><br><button class="btn w" data-a="undoRestore">↶ Deshacer última restauración</button>':''}</div><div class="card"><button class="btn w" data-a="reset">Restablecer golpes y causas</button></div></div>`;
+ `<div class="card"><h3>Respaldo</h3><p style="margin:0 0 8px;font-size:14px">${days()==null?'Aún no has hecho un respaldo.':'Último respaldo: hace '+days()+' días.'} Tus datos viven solo en este teléfono; la app te avisa cada semana.</p><button class="btn a" data-a="export">Descargar respaldo</button> <label class="btn" style="display:inline-block">Restaurar<input id="imp" type="file" accept=".json,application/json" style="display:none"></label>${hasPrev()?'<br><br><button class="btn w" data-a="undoRestore">↶ Deshacer última restauración</button>':''}</div><div class="card"><button class="btn w" data-a="reset">Restablecer golpes y causas</button></div><div id="clm-host"></div></div>`;
 }
 function dupe(k,v,skip){return D[k].some((x,i)=>i!==skip&&same(x,v))}
 function renameApply(k,old,v){
