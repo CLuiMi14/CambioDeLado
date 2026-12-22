@@ -1,4 +1,4 @@
-const PREFIX='cambiodelado-',VERSION=PREFIX+'v9';
+const PREFIX='cambiodelado-',VERSION=PREFIX+'v10';
 const FILES=['./','index.html','styles.css','app.js','guardar.js','mantenimiento.js','actualizacion.js','luilab-firma.js','mant-config.js','manifest.webmanifest','icon-192.png?v=6','icon-512.png?v=6'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 // Solo borra cachés propios y antiguos (otras apps del mismo sitio no se tocan).
